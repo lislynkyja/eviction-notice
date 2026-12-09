@@ -36,7 +36,7 @@
 
 ## Installation
 
-1. Install Fabric Loader 0.18.4 or newer for Minecraft 26.1–26.3.
+1. Install Fabric Loader for your Minecraft version: 0.18.4 or newer for 26.1–26.3, or 0.20.1 or newer for 26.4.
 2. Put Eviction Notice and Fabric API in your mods folder.
 3. For a server, only the server needs it.
 

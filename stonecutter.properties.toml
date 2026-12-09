@@ -20,3 +20,13 @@ mod.loader_min = "0.18.4"
 mod.java = 25
 
 deps.fabric_api = "0.145.1+26.1"
+
+["26.4"]
+mod.mc_label = "26.4"
+mod.mc_compat = ">=26.4 <26.5"
+mod.mc_releases = ["26.4"]
+mod.loader_min = "0.20.1"
+mod.java = 25
+
+deps.fabric_loader = "0.20.1"
+deps.fabric_api = "0.169.2+26.4"
