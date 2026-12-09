@@ -7,7 +7,7 @@
         <img src="https://img.shields.io/modrinth/v/eviction-notice?style=for-the-badge&logo=modrinth&logoSize=auto&logoColor=white&color=00AF5C&label=latest" alt="Latest version">
     </a>
     <a href="https://modrinth.com/mod/eviction-notice" target="_blank">
-        <img src="https://img.shields.io/modrinth/game-versions/eviction-notice?style=for-the-badge&logo=modrinth&logoSize=auto&logoColor=white&color=00AF5C&label=minecraft" alt="Minecraft versions">
+        <img src="https://img.shields.io/badge/minecraft-26.1%E2%80%9326.4-00AF5C?style=for-the-badge&logo=modrinth&logoSize=auto&logoColor=white" alt="Minecraft versions">
     </a>
 </p>
 <p align="center">
