@@ -13,8 +13,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    # The MODRINTH_TOKEN secret is in this environment, which only v* tags may use.
-    environment: modrinth
+    # The MODRINTH_TOKEN and CURSEFORGE_TOKEN secrets are in this environment, which only v*
+    # tags may use.
+    environment: release
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -84,11 +85,14 @@ jobs:
           generate_release_notes: true
           files: build/libs/*.jar
 
-      # Needs the MODRINTH_TOKEN secret, a Modrinth token with "Create versions". Without it
-      # publishMods would only do a dry run, so the step fails instead.
-      - name: Publish to Modrinth
+      # Needs the MODRINTH_TOKEN secret, a Modrinth token with "Create versions" and the
+      # CURSEFORGE_TOKEN secret, a CurseForge upload token. Without them publishMods would only
+      # do a dry run, so the step fails instead.
+      - name: Publish to Modrinth and CurseForge
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
           if [ -z "$MODRINTH_TOKEN" ]; then echo "MODRINTH_TOKEN secret is not set."; exit 1; fi
+          if [ -z "$CURSEFORGE_TOKEN" ]; then echo "CURSEFORGE_TOKEN secret is not set."; exit 1; fi
           ./gradlew publishMods --stacktrace
