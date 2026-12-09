@@ -1,7 +1,7 @@
 # Mod and dependency versions. The top part applies to every jar, each [table] to one target
 # from settings.gradle.kts.
 mod.id = "eviction_notice"
-mod.version = "1.3.0"
+mod.version = "1.3.1"
 mod.group = "com.evictionnotice"
 mod.archives_name = "eviction-notice"
 
