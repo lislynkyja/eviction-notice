@@ -114,8 +114,8 @@ val changelogSection = providers.fileContents(rootProject.layout.projectDirector
     lines.subList(start + 1, if (end < 0) lines.size else start + 1 + end).joinToString("\n").trim()
 }
 
-// One Modrinth version per jar. Without MODRINTH_TOKEN, `./gradlew publishMods` only prints
-// what it would upload.
+// One Modrinth version and one CurseForge file per jar. Without MODRINTH_TOKEN and
+// CURSEFORGE_TOKEN, `./gradlew publishMods` only prints what it would upload.
 publishMods {
     file = loomx.modJar.flatMap { it.archiveFile }
     version = project.version.toString()
@@ -123,7 +123,9 @@ publishMods {
     changelog = changelogSection
     type = STABLE
     modLoaders.add("fabric")
-    dryRun = providers.environmentVariable("MODRINTH_TOKEN").map { it.isBlank() }.orElse(true)
+    dryRun = providers.environmentVariable("MODRINTH_TOKEN")
+        .zip(providers.environmentVariable("CURSEFORGE_TOKEN")) { m, c -> m.isBlank() || c.isBlank() }
+        .orElse(true)
 
     modrinth {
         projectId = "3rtYrvAU" // eviction-notice
@@ -132,6 +134,16 @@ publishMods {
         // Shown on Modrinth as server-side. fabric.mod.json keeps "*" so the mod also loads in
         // singleplayer, where the server runs inside the client.
         environment = SERVER_ONLY
+        requires("fabric-api")
+    }
+
+    curseforge {
+        projectId = "1781094" // eviction-notice
+        accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+        minecraftVersions.addAll(sc.properties.raw("mod", "mc_releases").asList().map { it.toString() })
+        javaVersions.add(JavaVersion.toVersion(javaVersion))
+        client = false
+        server = true
         requires("fabric-api")
     }
 }
