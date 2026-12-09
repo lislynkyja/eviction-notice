@@ -4,6 +4,12 @@ All notable changes to Eviction Notice are recorded here. Each version heading
 matches its release tag (without the leading `v`), and the release workflow
 publishes the matching section to the GitHub release and to Modrinth.
 
+## 1.3.1
+
+- Added support for Minecraft 26.4. It has its own jar (1.3.1+26.4) built against Fabric API `0.169.2+26.4` and needs Fabric Loader `0.20.1` or newer.
+- On 26.4, `/eviction` shows up for every command sender, because 26.4 can't limit a command to players. Only players can use it, the same as before.
+- No changes for 26.1 - 26.3.
+
 ## 1.3.0
 
 - Wandering traders can be kept out of zones with `mobs.wanderingTraders.enabled` (default `false`).

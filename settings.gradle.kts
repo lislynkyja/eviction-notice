@@ -22,7 +22,7 @@ stonecutter {
     create(rootProject) {
         // One target per jar. The name is the Minecraft version it builds against, the oldest
         // in its range. The range and the jar's label are in stonecutter.properties.toml.
-        versions("26.1")
+        versions("26.1", "26.4")
         vcsVersion = "26.1"
     }
 }

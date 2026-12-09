@@ -5,13 +5,21 @@ import com.evictionnotice.eviction.EvictionService;
 import com.evictionnotice.zone.Zone;
 import com.evictionnotice.zone.ZoneManager;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
+//? if <26.4 {
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+//?}
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//? if >=26.4 {
+/*import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+*///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -30,8 +38,13 @@ import java.util.function.Predicate;
  */
 public final class EvictionCommand {
 
+    //? if >=26.4 {
+    /*private static final Predicate<CommandSourceStack> CAN_USE = PermissionProviderCheck.ALWAYS_PASS.cast();
+    *///?} else {
     private static final Predicate<CommandSourceStack> IS_OPERATOR =
             Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+    private static final Predicate<CommandSourceStack> CAN_USE = src -> src.isPlayer() || IS_OPERATOR.test(src);
+    //?}
 
     private static final int MAX_RADIUS = 256;
 
@@ -47,16 +60,16 @@ public final class EvictionCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> root = dispatcher.register(Commands.literal("eviction")
-                .requires(src -> src.isPlayer() || IS_OPERATOR.test(src))
+                .requires(CAN_USE)
                 .then(Commands.literal("set")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .then(Commands.argument("radius", IntegerArgumentType.integer(1, MAX_RADIUS))
+                        .then(Commands.argument("name", word())
+                                .then(Commands.argument("radius", integer(1, MAX_RADIUS))
                                         .executes(ctx -> set(ctx, false))
-                                        .then(Commands.argument("yMin", IntegerArgumentType.integer())
-                                                .then(Commands.argument("yMax", IntegerArgumentType.integer())
+                                        .then(Commands.argument("yMin", integer(Integer.MIN_VALUE, Integer.MAX_VALUE))
+                                                .then(Commands.argument("yMax", integer(Integer.MIN_VALUE, Integer.MAX_VALUE))
                                                         .executes(ctx -> set(ctx, true)))))))
                 .then(Commands.literal("remove")
-                        .then(Commands.argument("name", StringArgumentType.word())
+                        .then(Commands.argument("name", word())
                                 .executes(EvictionCommand::remove)))
                 .then(Commands.literal("list")
                         .executes(EvictionCommand::list))
@@ -64,8 +77,40 @@ public final class EvictionCommand {
                         .executes(EvictionCommand::here)));
 
         dispatcher.register(Commands.literal("evictionnotice")
-                .requires(src -> src.isPlayer() || IS_OPERATOR.test(src))
+                .requires(CAN_USE)
                 .redirect(root));
+    }
+
+    private static ArgumentType<String> word() {
+        //? if >=26.4 {
+        /*return StringArgument.word();
+        *///?} else {
+        return StringArgumentType.word();
+        //?}
+    }
+
+    private static ArgumentType<Integer> integer(int min, int max) {
+        //? if >=26.4 {
+        /*return IntegerArgument.integer(min, max);
+        *///?} else {
+        return IntegerArgumentType.integer(min, max);
+        //?}
+    }
+
+    private static String getString(CommandContext<CommandSourceStack> ctx, String name) {
+        //? if >=26.4 {
+        /*return StringArgument.getString(ctx, name);
+        *///?} else {
+        return StringArgumentType.getString(ctx, name);
+        //?}
+    }
+
+    private static int getInteger(CommandContext<CommandSourceStack> ctx, String name) {
+        //? if >=26.4 {
+        /*return IntegerArgument.getInteger(ctx, name);
+        *///?} else {
+        return IntegerArgumentType.getInteger(ctx, name);
+        //?}
     }
 
     private static MutableComponent prefix() {
@@ -104,16 +149,16 @@ public final class EvictionCommand {
             return 0;
         }
 
-        String name = StringArgumentType.getString(ctx, "name");
-        int radius = IntegerArgumentType.getInteger(ctx, "radius");
+        String name = getString(ctx, "name");
+        int radius = getInteger(ctx, "radius");
         ServerLevel level = src.getLevel();
         BlockPos pos = player.blockPosition();
 
         int yMin;
         int yMax;
         if (withY) {
-            yMin = IntegerArgumentType.getInteger(ctx, "yMin");
-            yMax = IntegerArgumentType.getInteger(ctx, "yMax");
+            yMin = getInteger(ctx, "yMin");
+            yMax = getInteger(ctx, "yMax");
             if (yMin > yMax) {
                 int tmp = yMin;
                 yMin = yMax;
@@ -154,7 +199,7 @@ public final class EvictionCommand {
         if (zm == null) {
             return 0;
         }
-        String name = StringArgumentType.getString(ctx, "name");
+        String name = getString(ctx, "name");
         if (zm.removeZone(player.getUUID(), name)) {
             pass(src, true, Component.literal("Removed zone ").withStyle(OK)
                     .append(Component.literal(name).withStyle(NAME))

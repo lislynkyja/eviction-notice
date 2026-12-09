@@ -27,6 +27,12 @@ import net.minecraft.world.level.pathfinder.Path;
 import java.util.List;
 import java.util.UUID;
 
+//? if >=26.2 {
+/*import static net.minecraft.world.entity.EntityTypes.*;
+*///?} else {
+import static net.minecraft.world.entity.EntityType.*;
+//?}
+
 /**
  * Each test runs in its own 8x8 box with a stone floor and a zone of radius 1 in the middle
  * (x and z 3 to 5). Mobs are spawned without AI so they don't wander off on their own.
@@ -41,7 +47,7 @@ public class EvictionGameTests {
 
     @GameTest
     public void villagerPathsAroundZone(GameTestHelper helper) {
-        assertPathsAroundZone(helper, EntityType.VILLAGER);
+        assertPathsAroundZone(helper, VILLAGER);
     }
 
     @GameTest
@@ -54,8 +60,16 @@ public class EvictionGameTests {
 
         // Placing a bed doesn't add its POI right away, the server adds it a bit later.
         helper.succeedWhen(() -> {
+            //? if >26.3 {
+            /*helper.assertTrue(poi.existsAtPosition(PoiTypes.HOME.unwrapKey().orElseThrow(), inside), "The bed inside isn't a POI yet");
+            *///?} else {
             helper.assertTrue(poi.existsAtPosition(PoiTypes.HOME, inside), "The bed inside isn't a POI yet");
+            //?}
+            //? if >26.3 {
+            /*List<BlockPos> found = poi.getInRange(type -> type.is(PoiTypes.HOME.unwrapKey().orElseThrow()),
+            *///?} else {
             List<BlockPos> found = poi.getInRange(type -> type.is(PoiTypes.HOME),
+            //?}
                     helper.absolutePos(ZONE_CENTER), 8, PoiManager.Occupancy.ANY).map(PoiRecord::getPos).toList();
             helper.assertTrue(found.contains(outside), "The bed outside wasn't found");
             helper.assertFalse(found.contains(inside), "The bed inside the zone was found");
@@ -67,7 +81,7 @@ public class EvictionGameTests {
         floor(helper);
         Zone zone = zone(helper);
         BlockPos bed = bed(helper, new BlockPos(3, 1, 4));
-        Villager villager = spawnStill(helper, EntityType.VILLAGER, new BlockPos(5, 1, 5));
+        Villager villager = spawnStill(helper, VILLAGER, new BlockPos(5, 1, 5));
         villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(helper.getLevel().dimension(), bed));
 
         helper.succeedWhen(() -> {
@@ -81,7 +95,7 @@ public class EvictionGameTests {
         floor(helper);
         zone(helper);
         BlockPos bed = bed(helper, new BlockPos(3, 1, 4));
-        Villager villager = EntityType.VILLAGER.create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
+        Villager villager = VILLAGER.create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
         villager.setNoAi(true);
         BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 6));
         villager.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
@@ -101,7 +115,7 @@ public class EvictionGameTests {
         floor(helper);
         zone(helper);
         BlockPos bed = bed(helper, new BlockPos(3, 1, 4));
-        Villager villager = spawnStill(helper, EntityType.VILLAGER, new BlockPos(1, 1, 6));
+        Villager villager = spawnStill(helper, VILLAGER, new BlockPos(1, 1, 6));
         villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(helper.getLevel().dimension(), bed));
 
         // Runs on server start and when a zone is created; a test can't restart the server.
@@ -114,7 +128,7 @@ public class EvictionGameTests {
     public void villagerIsMovedOut(GameTestHelper helper) {
         floor(helper);
         Zone zone = zone(helper);
-        Villager villager = spawnStill(helper, EntityType.VILLAGER, ZONE_CENTER);
+        Villager villager = spawnStill(helper, VILLAGER, ZONE_CENTER);
         int floorY = helper.absolutePos(ZONE_CENTER).getY();
 
         helper.succeedWhen(() -> {
@@ -133,7 +147,7 @@ public class EvictionGameTests {
         floor(helper);
         Zone a = zone(helper, new BlockPos(5, 1, 4), 1);
         Zone b = zone(helper, new BlockPos(2, 1, 4), 2);
-        Villager villager = spawnStill(helper, EntityType.VILLAGER, new BlockPos(4, 1, 4));
+        Villager villager = spawnStill(helper, VILLAGER, new BlockPos(4, 1, 4));
 
         helper.succeedWhen(() -> {
             helper.assertFalse(a.contains(villager.blockPosition()), "The villager is still in zone a");
@@ -155,7 +169,7 @@ public class EvictionGameTests {
             helper.setBlock(3, 1, z, Blocks.STONE);
         }
         Zone zone = zone(helper);
-        Villager villager = spawnStill(helper, EntityType.VILLAGER, ZONE_CENTER);
+        Villager villager = spawnStill(helper, VILLAGER, ZONE_CENTER);
 
         helper.succeedWhen(() -> {
             BlockPos pos = villager.blockPosition();
@@ -175,7 +189,7 @@ public class EvictionGameTests {
             }
         }
         Zone zone = zone(helper);
-        Villager villager = spawnStill(helper, EntityType.VILLAGER, ZONE_CENTER);
+        Villager villager = spawnStill(helper, VILLAGER, ZONE_CENTER);
         int floorY = helper.absolutePos(ZONE_CENTER).getY();
 
         helper.succeedWhen(() -> {
@@ -192,7 +206,7 @@ public class EvictionGameTests {
     public void villagerIsNotMovedIntoUnloadedChunks(GameTestHelper helper) {
         floor(helper);
         Zone zone = zone(helper, ZONE_CENTER, 200);
-        Villager villager = spawnStill(helper, EntityType.VILLAGER, ZONE_CENTER);
+        Villager villager = spawnStill(helper, VILLAGER, ZONE_CENTER);
         BlockPos center = helper.absolutePos(ZONE_CENTER);
         int floorY = center.getY();
 
@@ -211,47 +225,47 @@ public class EvictionGameTests {
 
     @GameTest(maxTicks = SWEEP_TICKS, skyAccess = true)
     public void zombieVillagerIsMovedOut(GameTestHelper helper) {
-        assertMovedOut(helper, EntityType.ZOMBIE_VILLAGER);
+        assertMovedOut(helper, ZOMBIE_VILLAGER);
     }
 
     @GameTest(maxTicks = SWEEP_TICKS, skyAccess = true)
     public void ironGolemStaysByDefault(GameTestHelper helper) {
-        assertStaysInZone(helper, EntityType.IRON_GOLEM);
+        assertStaysInZone(helper, IRON_GOLEM);
     }
 
     @GameTest(maxTicks = SWEEP_TICKS, skyAccess = true)
     public void wanderingTraderStaysByDefault(GameTestHelper helper) {
-        assertStaysInZone(helper, EntityType.WANDERING_TRADER);
+        assertStaysInZone(helper, WANDERING_TRADER);
     }
 
     @GameTest(maxTicks = SWEEP_TICKS, skyAccess = true)
     public void traderLlamaStaysByDefault(GameTestHelper helper) {
-        assertStaysInZone(helper, EntityType.TRADER_LLAMA);
+        assertStaysInZone(helper, TRADER_LLAMA);
     }
 
     @GameTest(environment = TRADERS)
     public void wanderingTraderPathsAroundZoneWhenEnabled(GameTestHelper helper) {
-        assertPathsAroundZone(helper, EntityType.WANDERING_TRADER);
+        assertPathsAroundZone(helper, WANDERING_TRADER);
     }
 
     @GameTest(environment = TRADERS)
     public void traderLlamaPathsAroundZoneWhenEnabled(GameTestHelper helper) {
-        assertPathsAroundZone(helper, EntityType.TRADER_LLAMA);
+        assertPathsAroundZone(helper, TRADER_LLAMA);
     }
 
     @GameTest(environment = TRADERS, maxTicks = SWEEP_TICKS, skyAccess = true)
     public void wanderingTraderIsMovedOutWhenEnabled(GameTestHelper helper) {
-        assertMovedOut(helper, EntityType.WANDERING_TRADER);
+        assertMovedOut(helper, WANDERING_TRADER);
     }
 
     @GameTest(environment = TRADERS, maxTicks = SWEEP_TICKS, skyAccess = true)
     public void traderLlamaIsMovedOutWhenEnabled(GameTestHelper helper) {
-        assertMovedOut(helper, EntityType.TRADER_LLAMA);
+        assertMovedOut(helper, TRADER_LLAMA);
     }
 
     @GameTest(environment = TRADERS_WITHOUT_LLAMAS, maxTicks = SWEEP_TICKS, skyAccess = true)
     public void traderLlamaStaysWhenLlamasAreOff(GameTestHelper helper) {
-        assertStaysInZone(helper, EntityType.TRADER_LLAMA);
+        assertStaysInZone(helper, TRADER_LLAMA);
     }
 
     @GameTest
@@ -331,7 +345,11 @@ public class EvictionGameTests {
 
     /** Places a bed with its foot at {@code foot} and its head one block east. Returns the head. */
     private static BlockPos bed(GameTestHelper helper, BlockPos foot) {
+        //? if >=26.2 {
+        /*BlockState state = Blocks.BED.red().defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
+        *///?} else {
         BlockState state = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
+        //?}
         helper.setBlock(foot, state.setValue(BedBlock.PART, BedPart.FOOT));
         helper.setBlock(foot.east(), state.setValue(BedBlock.PART, BedPart.HEAD));
         return helper.absolutePos(foot.east());
